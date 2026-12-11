@@ -188,6 +188,9 @@ class DevelopmentConfig(Config):
     # db.init_app() のときに読まれ、オンならエンジンに SQL の実行のイベントが登録されて、
     # 実行のたびに文・パラメータ・時間・呼び出し元が g に記録される。
     # 記録の手間がかかるので、開発用だけにする。
+    # パネルの呼び出し元は、fl_demonstro の中で、SQL の実行にいちばん近い行。
+    # ログイン中のページで毎回出る SELECT ... FROM users WHERE users.id = ? は、
+    # ログイン中のユーザーの読み込み（accounts/models.py の load_user()）。
     SQLALCHEMY_RECORD_QUERIES = True
 
 
