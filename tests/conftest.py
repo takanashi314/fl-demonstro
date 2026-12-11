@@ -21,12 +21,10 @@ conftest.py は、pytest が自動で読み込むファイル。
   yield より前で例外が出たときは、値が渡らないので、後片付けも実行されない。
   テストで起きた例外はフィクスチャの中には送られない（3 はただの next()）。
   後片付けは準備の逆順に行われる（make_app の後片付けは、app・client より後）。
-- 補助関数（get_csrf_token・create_user・login）と定数は、普通に import して使う。
-  tests/__init__.py があるので tests はパッケージになり、pytest がプロジェクト直下を
-  sys.path に入れる。そのため from tests.conftest import ... と書ける。
-  pytest もこのファイルを tests.conftest という名前で読み込むので、
-  テストファイルから import しても、同じモジュールが使われる（2回読み込まれない）。
+- 補助関数（get_csrf_token・create_user・login）と定数は、普通に import して使う
+  （from tests.conftest import ... と書ける理由は tests/__init__.py）。
 
+pytest 全体の動き（起動・収集・実行の順番）は tests/__init__.py、
 フィクスチャ同士の関係は docs/05.md、後片付けで接続を閉じる理由は docs/04.md。
 """
 
