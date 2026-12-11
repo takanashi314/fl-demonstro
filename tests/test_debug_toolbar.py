@@ -1,5 +1,7 @@
 """デバッグツールバー（開発用）のテスト。"""
 
+import re
+
 from flask.testing import FlaskClient
 
 from fl_demonstro.config import DevelopmentConfig, ProductionConfig, TestingConfig
@@ -27,6 +29,18 @@ def test_toolbar_is_shown_in_debug_mode(make_app: MakeApp) -> None:
     assert "flDebug" in response.get_data(as_text=True)
     # ツールバーが動くよう、開発時だけ CSP が緩くなっている
     assert "'unsafe-inline'" in response.headers["Content-Security-Policy"]
+
+
+def test_toolbar_shows_sql_queries(make_app: MakeApp) -> None:
+    html = make_app(DebugConfig).test_client().get("/").get_data(as_text=True)
+
+    # SQLAlchemy パネルの見出しの下の小さな文字（記録した SQL の件数）を取り出す。
+    # SQL の記録（SQLALCHEMY_RECORD_QUERIES）がオフだと「Unavailable」になる。
+    match = re.search(
+        r'id="flDebugSQLAlchemyPanel".*?<small>(.*?)</small>', html, re.DOTALL
+    )
+    assert match, "SQLAlchemy パネルが見つかりません"
+    assert re.fullmatch(r"\d+ quer(y|ies)", match.group(1).strip())
 
 
 def test_toolbar_does_not_intercept_redirects(make_app: MakeApp) -> None:

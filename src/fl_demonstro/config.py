@@ -158,7 +158,7 @@ class Config:
 #     テスト：起動のたびに作る乱数
 # - デバッグ
 #     開発：.env の FLASK_DEBUG=1 で、flask run がデバッグモードになり、
-#           デバッグツールバーも出る
+#           デバッグツールバーも出る（実行した SQL も記録して表示する）
 #     本番：なし（gunicorn で動かし、デバッグツールバーはイメージに入っていない）
 #     テスト：TESTING=True。ビューで起きた例外を、そのままテストに伝える
 
@@ -168,7 +168,7 @@ class DevelopmentConfig(Config):
 
     手元で flask run するときに使う（.env の APP_ENV=development で選ばれる）。
     Config から変えているのは、Cookie の Secure を切ることと、
-    デバッグツールバーの設定だけ。
+    デバッグツールバーの設定、SQL の記録だけ。
     データベース・セッション・回数制限などは Config のままなので、
     .env に DATABASE_URL や REDIS_URL を書かなければ、instance フォルダとメモリを使う。
     """
@@ -181,6 +181,14 @@ class DevelopmentConfig(Config):
     # リダイレクトのたびに止まると PRG（POST → リダイレクト → GET）の流れが
     # 分かりにくいので、止めない
     DEBUG_TB_INTERCEPT_REDIRECTS = False
+
+    # 実行した SQL を記録する（デバッグツールバーの SQLAlchemy パネルに表示される）。
+    # Flask-SQLAlchemy 3.0 からは、デバッグモードでも自動では記録しないので、自分で
+    # オンにする（オフのままだと、パネルは「Unavailable」になる）。
+    # db.init_app() のときに読まれ、オンならエンジンに SQL の実行のイベントが登録されて、
+    # 実行のたびに文・パラメータ・時間・呼び出し元が g に記録される。
+    # 記録の手間がかかるので、開発用だけにする。
+    SQLALCHEMY_RECORD_QUERIES = True
 
 
 class ProductionConfig(Config):
